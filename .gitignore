@@ -12,3 +12,5 @@ __pycache__/
 mods/
 switch/logs/
 switch/icon/
+src/ps5/gh_ps5_title_patch.inc
+src/ps5/gh_ps5_trig_patch.inc

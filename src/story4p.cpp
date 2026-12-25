@@ -2282,7 +2282,7 @@ REX_HOOK_RAW(sub_82418928) {
 }
 
 
-#if !defined(__SWITCH__)
+#if !defined(__SWITCH__) && !defined(GH_PS5)
 #include <imgui.h>
 #include <rex/ui/imgui_dialog.h>
 

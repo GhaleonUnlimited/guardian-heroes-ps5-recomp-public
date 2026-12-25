@@ -3,7 +3,18 @@
 
 #include <rex/rex_app.h>
 
-#if !defined(__SWITCH__)
+#if defined(GH_PS5)
+#include <filesystem>
+#include <rex/cvar.h>
+#include <rex/system/flags.h>
+#include <rex/graphics/flags.h>
+#include <rex/logging/api.h>
+#include <rex/logging.h>
+#include <spdlog/spdlog.h>
+#include "ps5/gh_ps5_host.h"
+REXCVAR_DECLARE(uint32_t, license_mask);
+REXCVAR_DECLARE(std::string, gpu_plugin);
+#elif !defined(__SWITCH__)
 #include <rex/cvar.h>
 #include "gh_settings.h"
 REXCVAR_DECLARE(uint32_t, license_mask);
@@ -26,7 +37,22 @@ class GhApp : public rex::ReXApp {
     return std::unique_ptr<GhApp>(new GhApp(ctx, "gh", PPCImageConfig));
   }
 
-#if defined(__SWITCH__)
+#if defined(GH_PS5)
+  // PS5: the game files are read from /data/gh/game (copied there over FTP); no ImGui settings window.
+  void OnConfigurePaths(rex::PathConfig& paths) override {
+    if (paths.game_data_root.empty()) paths.game_data_root = "/data/gh/game";
+    if (REXCVAR_GET(license_mask) == 0) REXCVAR_SET(license_mask, 0xFFFFFFFFu);
+    if (REXCVAR_GET(gpu_plugin).empty()) REXCVAR_SET(gpu_plugin, "xenos");
+  }
+  void OnPostInitLogging() override {
+    gh_ps5::AddLogSink();
+  }
+  void OnCreateDialogs(rex::ui::ImGuiDrawer* drawer) override {
+    gh_ps5::StartIntro(drawer);
+    Story4pCreateOverlay(drawer);
+  }
+  void OnPreSetup(rex::RuntimeConfig& config) override { gh_ps5::ConfigureRuntime(config); }
+#elif defined(__SWITCH__)
   // Short audio queue for the audout driver (src/nx_audout_driver.h): 8 frames x 5.33 ms.
   void OnConfigurePaths(rex::PathConfig&) override { REXCVAR_SET(audio_maxqframes, 8); }
 #else
