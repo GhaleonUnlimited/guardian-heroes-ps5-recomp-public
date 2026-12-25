@@ -203,6 +203,48 @@ The build uses the ReXGlue SDK v0.10.0 plus small edits. Order of work:
 
 `docs/` holds design notes.
 
+## PlayStation 5
+
+*Unofficial fan project. Not affiliated with, endorsed by or connected to SEGA, Treasure or Sony. Free, and it will stay free: no donations, sponsorship or paid builds, now or later. No game data is included; you need your own copy.*
+
+Runs on a jailbroken PS5 with homebrew enabled. **This project contains no game data.** You need your own copy of the Xbox 360 (XBLA) game; the recompiled code matches the retail `default.xex` of the 2011 release only (3,178,496 bytes).
+
+### What works
+Video and music, DualSense controls (PlayStation layout and icons), one to four players (players 3 and 4 join in a stage with Options), the Original and Remix graphics modes, and an in-game display menu: scanlines, a CRT look and a composite-video look.
+
+### Build and install
+No binary is distributed. You build the title yourself from this source and your own game files.
+1. Run the recompiler on your own `default.xex`. It writes `generated/default/`, which is not in the repo.
+2. Build against the ReXGlue SDK PS5 branch and the PS5 payload toolchain (see the SDK repo). The output is a title folder with `eboot.bin`, `sce_sys/` and `sce_module/`; add your own `sce_sys` art.
+3. Generate the icon patches from your own game files: `tools/ps5/gen-patches.sh <game>/media` (needs Python 3 with numpy). This writes two git-ignored files into `src/ps5/`; they hold bytes of the game's textures, so never share them. Skipping this step still builds, but the Xbox button icons stay and the Saturn movie will not start. Do it before step 2's build.
+4. Copy your game files so that `/data/gh/game/default.xex` and `/data/gh/game/media/` exist.
+5. Optional Saturn opening movie: see the next section. Without it the game starts normally.
+6. Put the title folder in `/data/homebrew/PPSA99810/`, mount it with ShadowMount (rescan after copying), and start the game from the home screen.
+
+### Saturn opening movie (optional, needs your own Saturn disc)
+The PS5 version can play the Saturn game's opening movie after the Treasure logo. The movie is not included: you extract it from your own copy of the Saturn disc (USA, the 24-track disc image).
+1. Get a disc image of your own Guardian Heroes (Saturn) as `.bin` and `.cue` files. The data track is `... (Track 01).bin`.
+2. Extract the movie file: `python3 tools/ps5/extract_open_cpk.py "Guardian Heroes (USA) (Track 01).bin" intro.cpk` (Python 3 only, no extra packages). It also accepts a plain `.iso` of the data track. The result is 35,944,820 bytes for the USA disc.
+3. Copy `intro.cpk` to `/data/gh/intro.cpk` on the PS5.
+4. Start the game. The movie plays once after the Treasure logo and the touchpad or a shoulder button (L1, R1, L2, R2) skips it. Delete the file to turn it off.
+The extracted file is the disc's own data, so never share it.
+
+### Controls
+PlayStation default layout for both Original and Remix (TODO: add the button table). L1/R1/L2/R2 and the touchpad skip cutscenes. Hold **Options + touchpad** to open the display menu (D-pad to move, Cross to toggle, Circle to close). Choices are saved to `/data/gh/options.txt`.
+
+### Known issues
+- The home-screen preview can go silent after the game has launched; rescan ShadowMount to bring it back.
+- The scanline option applies to both graphics modes.
+- Xbox Live features are not supported.
+
+### PS5 credits
+- Guardian Heroes recompilation for Switch and Linux: rashevskyv (this project's upstream).
+- ReXGlue SDK: Tom Clay and contributors. Xenia: Ben Vanik and the Xenia project contributors.
+- PS5 port (platform layer, controls, display options, Saturn movie player): GhaleonUnlimited.
+- Guardian Heroes is by Treasure and SEGA. This is an unofficial fan project and is not affiliated with them.
+
+
+
 ## Legal
 
 This is an unofficial fan project. It is not linked to Sega, Treasure or Microsoft. Guardian Heroes is a trademark of its owner.
