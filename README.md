@@ -1,4 +1,4 @@
-# Guardian Heroes (XBLA) recompilation
+# Guardian Heroes (XBLA) recompilation for Playstation5.
 
 Static recompilation of **Guardian Heroes** (2011, Xbox 360 Live Arcade, Treasure/Sega, title ID `58410B2B`)
 for Playstation5. It's forked from the Switch/PC recomp. It uses the [ReXGlue SDK](https://github.com/rexglue/rexglue-sdk) v0.10.0.
