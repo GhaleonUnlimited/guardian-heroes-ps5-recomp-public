@@ -1,15 +1,19 @@
-# Guardian Heroes (XBLA) recompilation
+# Guardian Heroes (XBLA) recompilation for PlayStation 5
 
 Static recompilation of **Guardian Heroes** (2011, Xbox 360 Live Arcade, Treasure/Sega, title ID `58410B2B`)
-for **Nintendo Switch** and **PC (Linux)**. It uses the [ReXGlue SDK](https://github.com/rexglue/rexglue-sdk) v0.10.0.
+with the [ReXGlue SDK](https://github.com/rexglue/rexglue-sdk). This fork adds a **PlayStation 5** port (jailbroken console, homebrew)
+to the Nintendo Switch and PC (Linux and Windows) versions by [rashevskyv](https://github.com/rashevskyv/guardian-heroes-recomp-public).
 
-**This project contains no game data.** You need your own copy of the game. The release files hold only the
-recompiled program and the renderer. They do not hold the game's graphics, sound or music.
+*Unofficial fan project. Not affiliated with SEGA, Treasure or Sony. Free, and it will stay free: no donations, sponsorship or paid builds.*
+
+**This project contains no game data and no game binaries.** You need your own copy of the game and you build the title yourself.
+The release files of the other platforms hold only the recompiled program and the renderer, never the game's graphics, sound or music.
 
 ## What works
 
 | Platform | Renderer | State |
 | --- | --- | --- |
+| **PlayStation 5** | Vulkan (ReXGlue SDK PS5 branch) | Plays with video, music and sound effects, DualSense controls with PlayStation icons, one to four players, Original and Remix graphics modes, and a display menu with scanlines, a CRT look and a composite-video look. Optional Saturn opening movie from your own disc. |
 | Nintendo Switch | deko3d | Plays at 60 fps on hardware, with sound (libnx audout). Both graphics modes (Remix and Original) work. |
 | Linux x86-64 | Vulkan | Plays. Keyboard and gamepad. In-game settings window. Sound uses SDL audio (not yet checked by ear). |
 | Windows x86-64 | Vulkan | Plays (title and story checked, keyboard works). Build: MSVC headers and libraries with clang. Gamepad not yet checked on Windows. |
@@ -27,6 +31,45 @@ python3 -I tools/stfs_extract.py "Guardian Heroes.bin" game/
 
 The `game/` folder must hold `default.xex` and the `media/` folder.
 The recompiled code matches the retail `default.xex` of the 2011 release only (3,178,496 bytes).
+
+## PlayStation 5
+
+Runs on a jailbroken PS5 or PS5 Pro with homebrew enabled and ShadowMount. Get your game files first (the section above); the recompiled code matches the retail `default.xex` of the 2011 release only (3,178,496 bytes).
+
+### What works
+Video and music, DualSense controls (PlayStation layout and icons), one to four players (players 3 and 4 join in a stage with Options), the Original and Remix graphics modes, and an in-game display menu: scanlines, a CRT look and a composite-video look.
+
+### Build and install
+No binary is distributed. You build the title yourself from this source and your own game files.
+1. Run the recompiler on your own `default.xex`. It writes `generated/default/`, which is not in the repo.
+2. Build against the ReXGlue SDK PS5 branch and the PS5 payload toolchain (see the SDK repo). The output is a title folder with `eboot.bin`, `sce_sys/` and `sce_module/`; add your own `sce_sys` art.
+3. Generate the icon patches from your own game files: `tools/ps5/gen-patches.sh <game>/media` (needs Python 3 with numpy). This writes two git-ignored files into `src/ps5/`; they hold bytes of the game's textures, so never share them. Skipping this step still builds, but the Xbox button icons stay and the Saturn movie will not start. Do it before step 2's build.
+4. Copy your game files so that `/data/gh/game/default.xex` and `/data/gh/game/media/` exist.
+5. Optional Saturn opening movie: see the next section. Without it the game starts normally.
+6. Put the title folder in `/data/homebrew/PPSA99810/`, mount it with ShadowMount (rescan after copying), and start the game from the home screen.
+
+### Saturn opening movie (optional, needs your own Saturn disc)
+The PS5 version can play the Saturn game's opening movie after the Treasure logo. The movie is not included: you extract it from your own copy of the Saturn disc (USA, the 24-track disc image).
+1. Get a disc image of your own Guardian Heroes (Saturn) as `.bin` and `.cue` files. The data track is `... (Track 01).bin`.
+2. Extract the movie file: `python3 tools/ps5/extract_open_cpk.py "Guardian Heroes (USA) (Track 01).bin" intro.cpk` (Python 3 only, no extra packages). It also accepts a plain `.iso` of the data track. The result is 35,944,820 bytes for the USA disc.
+3. Copy `intro.cpk` to `/data/gh/intro.cpk` on the PS5.
+4. Start the game. The movie plays once after the Treasure logo and the touchpad or a shoulder button (L1, R1, L2, R2) skips it. Delete the file to turn it off.
+The extracted file is the disc's own data, so never share it.
+
+### Controls
+Cross accepts and attacks (the game's A), Circle cancels and does the special (B), Square and Triangle are X and Y, L1/R1 are the shoulders and L2/R2 the triggers. The on-screen icons show PlayStation buttons. L1/R1/L2/R2 and the touchpad skip cutscenes. Hold **Options + touchpad** to open the display menu (D-pad to move, Cross to toggle, Circle to close). Choices are saved to `/data/gh/options.txt`.
+
+### Known issues
+- The home-screen preview can go silent after the game has launched; rescan ShadowMount to bring it back.
+- The scanline option applies to both graphics modes.
+- Keep the title folder name `PPSA99810`; the game reads its files from `/data/gh/`.
+- Xbox Live features are not supported.
+
+### PS5 credits
+- Guardian Heroes recompilation for Switch and Linux: rashevskyv (this project's upstream).
+- ReXGlue SDK: Tom Clay and contributors. Xenia: Ben Vanik and the Xenia project contributors.
+- PS5 port (platform layer, controls, display options, Saturn movie player): GhaleonUnlimited.
+- Guardian Heroes is by Treasure and SEGA. This is an unofficial fan project and is not affiliated with them.
 
 ## Switch
 
@@ -191,9 +234,9 @@ The option `menu_open = start_back | hold_back | esc` selects how the gamepad op
 
 The keys, the settings window and `gh.toml` work as on Linux.
 
-## Build it yourself
+## Build it yourself (Switch, Linux, Windows)
 
-The build uses the ReXGlue SDK v0.10.0 plus small edits. Order of work:
+The PlayStation 5 build steps are in the PlayStation 5 section above. The other platforms use the ReXGlue SDK v0.10.0 plus small edits. Order of work:
 
 1. Install the SDK and the CLI. Apply `patches/sdk/*` and run `switch/sdk-edits.py <sdk>` and `patches/sdk-edits-gh.py <sdk>`.
 2. Make the code: `rexglue codegen gh_manifest.toml` (needs `game/default.xex`). The output goes to `generated/default/`
@@ -202,48 +245,6 @@ The build uses the ReXGlue SDK v0.10.0 plus small edits. Order of work:
    Switch: `switch/build.sh` (devkitPro with devkitA64, deko3d, uam).
 
 `docs/` holds design notes.
-
-## PlayStation 5
-
-*Unofficial fan project. Not affiliated with, endorsed by or connected to SEGA, Treasure or Sony. Free, and it will stay free: no donations, sponsorship or paid builds, now or later. No game data is included; you need your own copy.*
-
-Runs on a jailbroken PS5 with homebrew enabled. **This project contains no game data.** You need your own copy of the Xbox 360 (XBLA) game; the recompiled code matches the retail `default.xex` of the 2011 release only (3,178,496 bytes).
-
-### What works
-Video and music, DualSense controls (PlayStation layout and icons), one to four players (players 3 and 4 join in a stage with Options), the Original and Remix graphics modes, and an in-game display menu: scanlines, a CRT look and a composite-video look.
-
-### Build and install
-No binary is distributed. You build the title yourself from this source and your own game files.
-1. Run the recompiler on your own `default.xex`. It writes `generated/default/`, which is not in the repo.
-2. Build against the ReXGlue SDK PS5 branch and the PS5 payload toolchain (see the SDK repo). The output is a title folder with `eboot.bin`, `sce_sys/` and `sce_module/`; add your own `sce_sys` art.
-3. Generate the icon patches from your own game files: `tools/ps5/gen-patches.sh <game>/media` (needs Python 3 with numpy). This writes two git-ignored files into `src/ps5/`; they hold bytes of the game's textures, so never share them. Skipping this step still builds, but the Xbox button icons stay and the Saturn movie will not start. Do it before step 2's build.
-4. Copy your game files so that `/data/gh/game/default.xex` and `/data/gh/game/media/` exist.
-5. Optional Saturn opening movie: see the next section. Without it the game starts normally.
-6. Put the title folder in `/data/homebrew/PPSA99810/`, mount it with ShadowMount (rescan after copying), and start the game from the home screen.
-
-### Saturn opening movie (optional, needs your own Saturn disc)
-The PS5 version can play the Saturn game's opening movie after the Treasure logo. The movie is not included: you extract it from your own copy of the Saturn disc (USA, the 24-track disc image).
-1. Get a disc image of your own Guardian Heroes (Saturn) as `.bin` and `.cue` files. The data track is `... (Track 01).bin`.
-2. Extract the movie file: `python3 tools/ps5/extract_open_cpk.py "Guardian Heroes (USA) (Track 01).bin" intro.cpk` (Python 3 only, no extra packages). It also accepts a plain `.iso` of the data track. The result is 35,944,820 bytes for the USA disc.
-3. Copy `intro.cpk` to `/data/gh/intro.cpk` on the PS5.
-4. Start the game. The movie plays once after the Treasure logo and the touchpad or a shoulder button (L1, R1, L2, R2) skips it. Delete the file to turn it off.
-The extracted file is the disc's own data, so never share it.
-
-### Controls
-PlayStation default layout for both Original and Remix (TODO: add the button table). L1/R1/L2/R2 and the touchpad skip cutscenes. Hold **Options + touchpad** to open the display menu (D-pad to move, Cross to toggle, Circle to close). Choices are saved to `/data/gh/options.txt`.
-
-### Known issues
-- The home-screen preview can go silent after the game has launched; rescan ShadowMount to bring it back.
-- The scanline option applies to both graphics modes.
-- Xbox Live features are not supported.
-
-### PS5 credits
-- Guardian Heroes recompilation for Switch and Linux: rashevskyv (this project's upstream).
-- ReXGlue SDK: Tom Clay and contributors. Xenia: Ben Vanik and the Xenia project contributors.
-- PS5 port (platform layer, controls, display options, Saturn movie player): GhaleonUnlimited.
-- Guardian Heroes is by Treasure and SEGA. This is an unofficial fan project and is not affiliated with them.
-
-
 
 ## Legal
 
