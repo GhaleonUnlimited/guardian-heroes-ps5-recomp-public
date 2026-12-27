@@ -10,12 +10,11 @@ recompiled program and the renderer. They do not hold the game's graphics, sound
 
 | Platform | Renderer | State |
 | --- | --- | --- |
-| Nintendo Switch | deko3d | Plays at 60 fps on hardware, with sound (libnx audout). Both graphics modes (Remix and Original) work. |
-| Linux x86-64 | Vulkan | Plays. Keyboard and gamepad. In-game settings window. Sound uses SDL audio (not yet checked by ear). |
-| Windows x86-64 | Vulkan | Plays (title and story checked, keyboard works). Build: MSVC headers and libraries with clang. Gamepad not yet checked on Windows. |
+| Sony Playstation5 | Plays at 60 fps on hardware, with sound (libnx audout). Both graphics modes (Remix and Original) work. 
+Added optional Scaline, CRT filter, and Composite Video filters.
+Also added option to allow SEGA Saturn intro video to play automatically after logos.
 
-Known gaps: Xbox Live features, the avatar items, and the camera are not supported. Sprite replacement (mods) works on Switch only
-(see "Sprite mods" below). Switch applet mode (launch from the album) is not tested.
+Known gaps: Xbox Live features, the avatar items, and the camera are not supported.
 
 ## Get your game files
 
