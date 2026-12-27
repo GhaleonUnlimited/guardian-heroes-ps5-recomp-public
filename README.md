@@ -1,7 +1,7 @@
 # Guardian Heroes (XBLA) recompilation
 
 Static recompilation of **Guardian Heroes** (2011, Xbox 360 Live Arcade, Treasure/Sega, title ID `58410B2B`)
-for **Nintendo Switch** and **PC (Linux)**. It uses the [ReXGlue SDK](https://github.com/rexglue/rexglue-sdk) v0.10.0.
+for Playstation5. It's forked from the Switch/PC recomp. It uses the [ReXGlue SDK](https://github.com/rexglue/rexglue-sdk) v0.10.0.
 
 **This project contains no game data.** You need your own copy of the game. The release files hold only the
 recompiled program and the renderer. They do not hold the game's graphics, sound or music.
